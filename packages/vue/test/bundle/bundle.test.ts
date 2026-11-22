@@ -9,7 +9,7 @@ import { expect, test } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const distEntry = resolve(here, '../../dist/index.js')
-// Measured 6811 B at Stage 0 (JS 5343 + CSS 1468) against a realistic Vue baseline.
+// Measured 6940 B at Stage 0 (JS 5472 + CSS 1468) against a realistic Vue baseline.
 // ~75% of the JS delta is the shared tailwind-variants/lite engine, paid once for all
 // components. Spec 6.5 marks the number as approximate.
 const BUDGET_BYTES = 7168

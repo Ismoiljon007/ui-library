@@ -130,7 +130,7 @@ Shundan keyin `main` ga har push'da Changesets versiya PR'ini ochadi yoki yangi 
 ## Ma'lum cheklovlar
 
 - Standart temadagi `primary` va `danger` tugmalari WCAG AA kontrastidan past, xuddi upstream HeroUI'dagidek (masalan, primary `#fcfcfc` / `#0485f7` ≈ 3.58:1). Kerak bo'lsa CSS o'zgaruvchilarini qayta belgilang.
-- Birinchi komponent (Button) byudjeti 7 KB gzip (o'lchangan: 6.8 KB); uning katta qismi umumiy tailwind-variants dvigateli.
+- Birinchi komponent (Button) byudjeti 7 KB gzip (o'lchangan: 6.9 KB); uning katta qismi umumiy tailwind-variants dvigateli.
 
 ## Litsenziya
 
