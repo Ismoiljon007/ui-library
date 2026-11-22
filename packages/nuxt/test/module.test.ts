@@ -20,9 +20,12 @@ describe('nuxt module', async () => {
   test('Review Focus #4: brauzerda hydration ogohlantirishi yo‘q', async () => {
     const page = await createPage()
     const logs: string[] = []
+    const pageErrors: string[] = []
     page.on('console', m => logs.push(m.text()))
-    page.on('pageerror', e => logs.push(e.message))
+    page.on('pageerror', e => pageErrors.push(e.message))
     await page.goto(url('/'), { waitUntil: 'networkidle' })
+    await page.waitForSelector('html[data-hydrated="true"]', { timeout: 10_000 })
+    expect(pageErrors).toEqual([])
     expect(await page.locator('#close').textContent()).toBe('Закрыть')
     expect(logs.filter(t => /hydration/i.test(t))).toEqual([])
     await page.close()

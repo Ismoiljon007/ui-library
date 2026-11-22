@@ -2,6 +2,10 @@
 import { useHeroConfig } from '@heroui-vue/vue'
 
 const { messages } = useHeroConfig()
+
+onMounted(() => {
+  document.documentElement.dataset.hydrated = 'true'
+})
 </script>
 
 <template>
