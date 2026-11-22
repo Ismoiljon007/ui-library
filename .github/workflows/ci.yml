@@ -19,6 +19,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # Built packages must load in plain Node ESM (SSR servers externalize them).
+      - run: pnpm check:esm
+      # Packs the packages into a fresh Nuxt app outside the workspace: install per README,
+      # typecheck, build, and GET / from the production server.
+      - run: pnpm test:consumer
       - run: pnpm typecheck
       - run: pnpm --filter e2e exec playwright install --with-deps chromium
       - run: pnpm test
