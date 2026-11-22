@@ -1,0 +1,118 @@
+import { mount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
+import { describe, expect, test } from 'vitest'
+import Button from '../../src/components/button/Button.vue'
+
+describe('Button', () => {
+  test('default: <button type="button" data-slot="button"> and button classes', () => {
+    const w = mount(Button, { slots: { default: 'Save' } })
+    expect(w.element.tagName).toBe('BUTTON')
+    expect(w.attributes('type')).toBe('button')
+    expect(w.attributes('data-slot')).toBe('button')
+    expect(w.classes()).toEqual(['button', 'button--md', 'button--primary'])
+  })
+
+  test('variant/size/full-width/icon-only classes', () => {
+    const w = mount(Button, {
+      props: { variant: 'danger-soft', size: 'lg', fullWidth: true, iconOnly: true },
+    })
+    for (const c of ['button--danger-soft', 'button--lg', 'button--full-width', 'button--icon-only'])
+      expect(w.classes()).toContain(c)
+  })
+
+  test('class="mt-4" merges with button classes', () => {
+    const w = mount(Button, { attrs: { class: 'mt-4' } })
+    expect(w.classes()).toEqual(expect.arrayContaining(['button', 'button--primary', 'mt-4']))
+  })
+
+  test('emits click', async () => {
+    const w = mount(Button)
+    await w.trigger('click')
+    expect(w.emitted('click')).toHaveLength(1)
+  })
+
+  test('disabled: native disabled, data-disabled, no click, no hover/press attrs', async () => {
+    const w = mount(Button, { props: { disabled: true } })
+    expect(w.attributes('disabled')).toBeDefined()
+    expect(w.attributes('data-disabled')).toBe('true')
+    await w.trigger('click')
+    await w.trigger('pointerdown', { button: 0, pointerType: 'mouse' })
+    await w.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(w.emitted('click')).toBeUndefined()
+    expect(w.attributes('data-pressed')).toBeUndefined()
+    expect(w.attributes('data-hovered')).toBeUndefined()
+  })
+
+  test('pending: aria-disabled, data-pending, not natively disabled, no click, submit -> button', async () => {
+    const w = mount(Button, { props: { pending: true, type: 'submit' } })
+    expect(w.attributes('aria-disabled')).toBe('true')
+    expect(w.attributes('data-pending')).toBe('true')
+    expect(w.attributes('disabled')).toBeUndefined()
+    expect(w.attributes('data-disabled')).toBeUndefined()
+    expect(w.attributes('type')).toBe('button')
+    await w.trigger('click')
+    await w.trigger('pointerdown', { button: 0, pointerType: 'mouse' })
+    await w.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(w.emitted('click')).toBeUndefined()
+    expect(w.attributes('data-pressed')).toBeUndefined()
+    expect(w.attributes('data-hovered')).toBeUndefined()
+  })
+
+  test('type="submit" stays submit when not pending', () => {
+    expect(mount(Button, { props: { type: 'submit' } }).attributes('type')).toBe('submit')
+  })
+
+  test('default button inside <form> does not submit', async () => {
+    let submitted = 0
+    const Form = defineComponent({
+      render: () =>
+        h('form', { onSubmit: (e: Event) => { e.preventDefault(); submitted++ } }, [h(Button, null, () => 'Go')]),
+    })
+    const w = mount(Form, { attachTo: document.body })
+    await w.find('button').trigger('click')
+    expect(submitted).toBe(0)
+    w.unmount()
+  })
+
+  test('pointerdown (mouse) -> data-pressed; pointerenter (mouse) -> data-hovered', async () => {
+    const w = mount(Button)
+    await w.trigger('pointerdown', { button: 0, pointerType: 'mouse' })
+    expect(w.attributes('data-pressed')).toBe('true')
+    await w.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(w.attributes('data-hovered')).toBe('true')
+    await w.trigger('pointerup', { pointerType: 'mouse' })
+    expect(w.attributes('data-pressed')).toBeUndefined()
+  })
+
+  test('focus -> data-focused', async () => {
+    const w = mount(Button, { attachTo: document.body })
+    await w.trigger('focus')
+    expect(w.attributes('data-focused')).toBe('true')
+    w.unmount()
+  })
+
+  test('as="a" disabled: aria-disabled, defaultPrevented, no emit', async () => {
+    const w = mount(Button, { props: { as: 'a', disabled: true }, attrs: { href: '/x' } })
+    expect(w.attributes('aria-disabled')).toBe('true')
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+    w.element.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+    expect(w.emitted('click')).toBeUndefined()
+  })
+
+  test('asChild + RouterLink stub: child gets button classes and data-slot', () => {
+    const RouterLink = defineComponent({ render() { return h('a', { href: '/x' }, this.$slots.default?.()) } })
+    const w = mount(Button, { props: { asChild: true }, slots: { default: () => h(RouterLink, null, () => 'Go') } })
+    expect(w.element.tagName).toBe('A')
+    expect(w.attributes('data-slot')).toBe('button')
+    expect(w.classes()).toContain('button')
+  })
+
+  test('as="div": role=button, tabindex=0, Enter -> click', async () => {
+    const w = mount(Button, { props: { as: 'div' } })
+    expect(w.attributes('role')).toBe('button')
+    expect(w.attributes('tabindex')).toBe('0')
+    await w.trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('click')).toHaveLength(1)
+  })
+})
