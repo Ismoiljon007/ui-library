@@ -20,6 +20,7 @@
   "types": "./dist/types.d.mts",
   "scripts": {
     "build": "nuxt-module-build build",
+    "check:esm": "node ../../scripts/check-esm.mjs",
     "dev:prepare": "nuxt-module-build build --stub && nuxi prepare test/fixtures/basic",
     "pretest": "pnpm --filter @heroui-vue/vue build",
     "test": "vitest run",

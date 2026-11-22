@@ -22,6 +22,7 @@
   },
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.build.json --declaration --emitDeclarationOnly --outDir dist",
+    "check:esm": "node ../../scripts/check-esm.mjs",
     "test": "vitest run --typecheck",
     "test:bundle": "pnpm build && vitest run -c vitest.bundle.config.ts",
     "typecheck": "vue-tsc --noEmit"

@@ -45,7 +45,8 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && tailwindcss -i ./css/index.css -o ./dist/heroui-vue.min.css --minify",
+    "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly && tailwindcss -i ./css/index.css -o ./dist/heroui-vue.min.css --minify",
+    "check:esm": "node ../../scripts/check-esm.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
@@ -60,6 +61,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "postcss": "^8.5.0",
     "tailwindcss": "4.3.5",
+    "vite": "8.3.8",
     "vitest": "5.1.1"
   },
   "publishConfig": {
