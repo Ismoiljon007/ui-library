@@ -118,7 +118,14 @@ pnpm test:bundle  # bundle hajmi byudjeti
 pnpm changeset    # versiya o'zgarishini yozish
 ```
 
-`main` ga push qilinganda `release.yml` Changesets orqali paketlarni GitHub Packages'ga chiqaradi.
+### Release
+
+`release.yml` (Changesets → GitHub Packages) hozircha **o'chiq**: u faqat repo o'zgaruvchisi `RELEASE_ENABLED` `true` bo'lganda ishlaydi. Birinchi publish'dan oldin repo egasi:
+
+1. Scope'ni tanlaydi (GitHub Packages talabi: repo egasining username yoki org nomi) va `@heroui-vue` ni repo bo'ylab almashtiradi (`package.json` lar, import'lar, `.npmrc`, shu README).
+2. GitHub'da Settings → Secrets and variables → Actions → Variables bo'limida `RELEASE_ENABLED` = `true` qo'yadi.
+
+Shundan keyin `main` ga har push'da Changesets versiya PR'ini ochadi yoki yangi versiyalarni chiqaradi. Paketlar token'siz alohida qadamda build qilinadi; `pnpm release` faqat `changeset publish` ni ishga tushiradi.
 
 ## Ma'lum cheklovlar
 

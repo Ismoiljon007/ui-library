@@ -16,7 +16,7 @@
     "test:bundle": "pnpm --filter @heroui-vue/vue test:bundle",
     "check:esm": "pnpm -r --filter \"./packages/**\" check:esm",
     "test:consumer": "node scripts/smoke-consumer.mjs",
-    "release": "pnpm build && changeset publish",
+    "release": "changeset publish",
     "changeset": "changeset"
   },
   "devDependencies": {
