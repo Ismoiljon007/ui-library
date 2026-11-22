@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -98,11 +98,72 @@ export async function copy(version) {
   }
 }
 
+/** Files (relative to `pkg`) that MAPPING covers; missing entries yield nothing. */
+async function mappedFiles(pkg) {
+  const files = new Set()
+  for (const { from } of MAPPING) {
+    if (from.endsWith('/*.css')) {
+      const dir = dirname(from)
+      const names = await readdir(join(pkg, dir)).catch(() => [])
+      for (const n of names) if (n.endsWith('.css')) files.add(`${dir}/${n}`)
+      continue
+    }
+    const info = await stat(join(pkg, from)).catch(() => null)
+    if (!info) continue
+    if (info.isDirectory()) {
+      for (const f of await walk(join(pkg, from))) files.add(f.slice(pkg.length + 1))
+    } else {
+      files.add(from)
+    }
+  }
+  return files
+}
+
+/** Compares the MAPPING-covered files of two extracted `package/` dirs; paths are relative to `package/`, sorted. */
+export async function diffTrees(oldDir, newDir) {
+  const [before, after] = await Promise.all([mappedFiles(oldDir), mappedFiles(newDir)])
+  const added = [...after].filter((f) => !before.has(f)).sort()
+  const removed = [...before].filter((f) => !after.has(f)).sort()
+  const changed = []
+  for (const f of [...before].filter((f) => after.has(f)).sort()) {
+    const [a, b] = await Promise.all([readFile(join(oldDir, f)), readFile(join(newDir, f))])
+    if (!a.equals(b)) changed.push(f)
+  }
+  return { added, removed, changed }
+}
+
+export async function diff(from, to) {
+  const work = await mkdtemp(join(tmpdir(), 'heroui-styles-diff-'))
+  try {
+    const oldPkg = await fetchUpstream(from, join(work, 'old'))
+    const newPkg = await fetchUpstream(to, join(work, 'new'))
+    const { added, removed, changed } = await diffTrees(oldPkg, newPkg)
+    if (!added.length && !removed.length && !changed.length) {
+      console.log('No upstream changes')
+      return
+    }
+    for (const [label, list] of [['Added', added], ['Removed', removed], ['Changed', changed]]) {
+      if (list.length) console.log(`${label}:\n${list.map((f) => `  ${f}`).join('\n')}`)
+    }
+    for (const f of [...added, ...removed, ...changed].sort()) {
+      spawnSync(
+        'git',
+        ['diff', '--no-index', '--', removed.includes(f) || changed.includes(f) ? join(oldPkg, f) : '/dev/null',
+          added.includes(f) || changed.includes(f) ? join(newPkg, f) : '/dev/null'],
+        { stdio: 'inherit' },
+      )
+    }
+  } finally {
+    await rm(work, { recursive: true, force: true })
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [cmd, version] = process.argv.slice(2)
-  if (cmd !== 'copy' || !version) {
-    console.error('usage: node scripts/upstream.mjs copy <version>')
+  const [cmd, a, b] = process.argv.slice(2)
+  if (cmd === 'copy' && a) await copy(a)
+  else if (cmd === 'diff' && a && b) await diff(a, b)
+  else {
+    console.error('usage: node scripts/upstream.mjs copy <version> | diff <from> <to>')
     process.exit(1)
   }
-  await copy(version)
 }
