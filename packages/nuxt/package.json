@@ -1,0 +1,46 @@
+{
+  "name": "@heroui-vue/nuxt",
+  "version": "0.0.0",
+  "description": "Nuxt module for HeroUI v3 Vue components",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
+  "scripts": {
+    "build": "nuxt-module-build build",
+    "dev:prepare": "nuxt-module-build build --stub && nuxi prepare test/fixtures/basic",
+    "pretest": "pnpm --filter @heroui-vue/vue build",
+    "test": "vitest run",
+    "typecheck": "nuxt-module-build prepare && tsc --noEmit -p tsconfig.typecheck.json && tsc --noEmit"
+  },
+  "dependencies": {
+    "@heroui-vue/styles": "workspace:*",
+    "@heroui-vue/vue": "workspace:*",
+    "@nuxt/kit": "4.6.4"
+  },
+  "devDependencies": {
+    "@nuxt/module-builder": "1.0.4",
+    "@nuxt/schema": "4.6.4",
+    "@nuxt/test-utils": "4.4.0",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "nuxt": "4.6.4",
+    "playwright-core": "1.65.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1",
+    "vue": "3.5.46"
+  }
+}
