@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import ButtonPage from './pages/ButtonPage.vue'
 
-// Only `button` exists for now; unknown or missing `c` falls back to it.
+const pages: Record<string, Component> = { button: ButtonPage }
+const c = new URLSearchParams(location.search).get('c') ?? ''
+const Page = pages[c] ?? ButtonPage
 </script>
 
 <template>
-  <ButtonPage />
+  <Page />
 </template>

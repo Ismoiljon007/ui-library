@@ -1,6 +1,10 @@
+import type { ComponentType } from 'react'
 import { ButtonPage } from './pages/ButtonPage'
 
-// Only `button` exists for now; unknown or missing `c` falls back to it.
+const pages: Record<string, ComponentType> = { button: ButtonPage }
+const c = new URLSearchParams(location.search).get('c') ?? ''
+const Page = pages[c] ?? ButtonPage
+
 export function App() {
-  return <ButtonPage />
+  return <Page />
 }
