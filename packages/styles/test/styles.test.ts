@@ -11,7 +11,7 @@ async function compile(source: string) {
   return result.css
 }
 
-describe('@heroui-vue/styles', () => {
+describe('@ismoiljon007/styles', () => {
   test('css/index.css compiles with Tailwind v4 and yields HeroUI classes', async () => {
     const css = await compile('@import "../css/index.css";')
     expect(css).toContain('.button--primary')

@@ -1,5 +1,5 @@
 {
-  "name": "@heroui-vue/nuxt",
+  "name": "@ismoiljon007/nuxt",
   "version": "0.0.0",
   "description": "Nuxt module for the Vue component library",
   "license": "UNLICENSED",
@@ -22,13 +22,13 @@
     "build": "nuxt-module-build build",
     "check:esm": "node ../../scripts/check-esm.mjs",
     "dev:prepare": "nuxt-module-build build --stub && nuxi prepare test/fixtures/basic",
-    "pretest": "pnpm --filter @heroui-vue/vue build",
+    "pretest": "pnpm --filter @ismoiljon007/vue build",
     "test": "vitest run",
     "typecheck": "nuxt-module-build prepare && tsc --noEmit -p tsconfig.typecheck.json && tsc --noEmit"
   },
   "dependencies": {
-    "@heroui-vue/styles": "workspace:*",
-    "@heroui-vue/vue": "workspace:*",
+    "@ismoiljon007/styles": "workspace:*",
+    "@ismoiljon007/vue": "workspace:*",
     "@nuxt/kit": "4.6.4"
   },
   "devDependencies": {

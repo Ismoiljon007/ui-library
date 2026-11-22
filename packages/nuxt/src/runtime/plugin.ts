@@ -1,4 +1,4 @@
-import { createHeroUI } from '@heroui-vue/vue'
+import { createHeroUI } from '@ismoiljon007/vue'
 import { defineNuxtPlugin, useRuntimeConfig } from '#imports'
 
 export default defineNuxtPlugin((nuxtApp) => {

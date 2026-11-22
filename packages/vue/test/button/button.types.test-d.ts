@@ -1,4 +1,4 @@
-import type { ButtonVariants } from '@heroui-vue/styles'
+import type { ButtonVariants } from '@ismoiljon007/styles'
 import { expectTypeOf, test } from 'vitest'
 import type { ButtonProps } from '../../src/components/button'
 

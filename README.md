@@ -4,23 +4,23 @@ Vue 3 va Nuxt uchun UI komponentlar kutubxonasi. Komponentlar [Reka UI](https://
 
 Paketlar:
 
-- `@heroui-vue/styles` — CSS va tailwind-variants ta'riflari
-- `@heroui-vue/vue` — Vue 3 komponentlari
-- `@heroui-vue/nuxt` — Nuxt moduli
+- `@ismoiljon007/styles` — CSS va tailwind-variants ta'riflari
+- `@ismoiljon007/vue` — Vue 3 komponentlari
+- `@ismoiljon007/nuxt` — Nuxt moduli
 
 ## O'rnatish
 
-Paketlar GitHub Packages'da. Scope hozircha vaqtinchalik `@heroui-vue` (GitHub Packages scope'ning repo egasi bilan bir xil bo'lishini talab qiladi, shuning uchun u o'zgarishi mumkin). Loyihangizdagi `.npmrc`:
+Paketlar GitHub Packages'da (scope `@ismoiljon007`). Loyihangizdagi `.npmrc`:
 
 ```ini
-@heroui-vue:registry=https://npm.pkg.github.com
+@ismoiljon007:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 ```
 
 `GITHUB_TOKEN` — `read:packages` huquqli token. Keyin:
 
 ```sh
-pnpm add @heroui-vue/vue @heroui-vue/styles
+pnpm add @ismoiljon007/vue @ismoiljon007/styles
 ```
 
 ## Vite + Tailwind v4
@@ -40,28 +40,28 @@ export default defineConfig({ plugins: [vue(), tailwindcss()] })
 
 ```css
 /* main.css */
-@import "@heroui-vue/styles";
+@import "@ismoiljon007/styles";
 ```
 
 ## Nuxt
 
 ```sh
-pnpm add @heroui-vue/nuxt @heroui-vue/vue @heroui-vue/styles
+pnpm add @ismoiljon007/nuxt @ismoiljon007/vue @ismoiljon007/styles
 pnpm add -D tailwindcss @tailwindcss/vite
 ```
 
-`@heroui-vue/vue` va `@heroui-vue/styles` ham to'g'ridan-to'g'ri bog'liqlik bo'lishi kerak: aks holda TypeScript ularni ilova ildizidan topa olmaydi (`.nuxt/components.d.ts` va `import { Button } from '@heroui-vue/vue'` TS2307 beradi).
+`@ismoiljon007/vue` va `@ismoiljon007/styles` ham to'g'ridan-to'g'ri bog'liqlik bo'lishi kerak: aks holda TypeScript ularni ilova ildizidan topa olmaydi (`.nuxt/components.d.ts` va `import { Button } from '@ismoiljon007/vue'` TS2307 beradi).
 
 ```ts
 // nuxt.config.ts
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
-  modules: ['@heroui-vue/nuxt'],
+  modules: ['@ismoiljon007/nuxt'],
   vite: { plugins: [tailwindcss()] },
   heroui: {
     prefix: '', // komponent nomlari prefiksi
-    css: true, // @heroui-vue/styles/css ni avtomatik qo'shish
+    css: true, // @ismoiljon007/styles/css ni avtomatik qo'shish
     locale: 'en-US',
   },
 })
@@ -73,7 +73,7 @@ Ichki matnlar (masalan, `pending` holati yoki yopish tugmasi) `locale` ga qarab 
 
 ```vue
 <script setup lang="ts">
-import { HeroUIProvider } from '@heroui-vue/vue'
+import { HeroUIProvider } from '@ismoiljon007/vue'
 </script>
 
 <template>
@@ -89,7 +89,7 @@ Yoki butun ilova uchun plagin sifatida: `app.use(createHeroUI({ locale: 'ru-RU' 
 
 ```vue
 <script setup lang="ts">
-import { Button } from '@heroui-vue/vue'
+import { Button } from '@ismoiljon007/vue'
 </script>
 
 <template>
@@ -122,10 +122,7 @@ Stillar upstream'dan `node packages/styles/scripts/upstream.mjs diff <from> <to>
 
 ### Release
 
-`release.yml` (Changesets → GitHub Packages) hozircha **o'chiq**: u faqat repo o'zgaruvchisi `RELEASE_ENABLED` `true` bo'lganda ishlaydi. Birinchi publish'dan oldin repo egasi:
-
-1. Scope'ni tanlaydi (GitHub Packages talabi: repo egasining username yoki org nomi) va `@heroui-vue` ni repo bo'ylab almashtiradi (`package.json` lar, import'lar, `.npmrc`, shu README).
-2. GitHub'da Settings → Secrets and variables → Actions → Variables bo'limida `RELEASE_ENABLED` = `true` qo'yadi.
+`release.yml` (Changesets → GitHub Packages) hozircha **o'chiq**: u faqat repo o'zgaruvchisi `RELEASE_ENABLED` `true` bo'lganda ishlaydi. Birinchi publish'dan oldin GitHub'da Settings → Secrets and variables → Actions → Variables bo'limida `RELEASE_ENABLED` = `true` qo'ying.
 
 Shundan keyin `main` ga har push'da Changesets versiya PR'ini ochadi yoki yangi versiyalarni chiqaradi. Paketlar token'siz alohida qadamda build qilinadi; `pnpm release` faqat `changeset publish` ni ishga tushiradi.
 

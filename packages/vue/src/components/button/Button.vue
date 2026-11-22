@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { buttonVariants } from '@heroui-vue/styles'
+import { buttonVariants } from '@ismoiljon007/styles'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
 import {
   computed,

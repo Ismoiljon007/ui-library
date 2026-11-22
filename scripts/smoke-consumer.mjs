@@ -1,4 +1,4 @@
-// Consumer smoke test: packs @heroui-vue/{styles,vue,nuxt}, installs the tarballs into a fresh
+// Consumer smoke test: packs @ismoiljon007/{styles,vue,nuxt}, installs the tarballs into a fresh
 // Nuxt app OUTSIDE the workspace with the README's own Nuxt install lines and nuxt.config.ts,
 // runs `nuxt typecheck` and `nuxt build`, starts `.output/server/index.mjs` and asserts that
 // GET / returns 200 with a server-rendered Button. Workspace tests cannot catch packaging bugs:
@@ -28,8 +28,8 @@ const PINS = {
 }
 
 const TYPE_PROBE = `<script setup lang="ts">
-import { buttonVariants } from '@heroui-vue/styles'
-import { Button as ExplicitButton } from '@heroui-vue/vue'
+import { buttonVariants } from '@ismoiljon007/styles'
+import { Button as ExplicitButton } from '@ismoiljon007/vue'
 
 const outline: string = buttonVariants({ variant: 'outline' })
 </script>
@@ -126,7 +126,7 @@ try {
     const args = line.split(/\s+/).slice(2).map((a) => {
       if (a.startsWith('-')) return a
       if (tarballs[a]) return tarballs[a]
-      if (a.startsWith('@heroui-vue/')) throw new Error(`README installs ${a}, which is not a workspace package`)
+      if (a.startsWith('@ismoiljon007/')) throw new Error(`README installs ${a}, which is not a workspace package`)
       return PINS[a] ? `${a}@${PINS[a]}` : a
     })
     run('pnpm', ['add', ...args], app)
@@ -138,7 +138,7 @@ try {
   const refs = ['app', 'server', 'shared', 'node'].map((n) => ({ path: `./.nuxt/tsconfig.${n}.json` }))
   await writeFile(join(app, 'tsconfig.json'), `${JSON.stringify({ files: [], references: refs }, null, 2)}\n`)
   await mkdir(join(app, 'app/components'), { recursive: true })
-  // `Button` is auto-imported by @heroui-vue/nuxt.
+  // `Button` is auto-imported by @ismoiljon007/nuxt.
   await writeFile(join(app, 'app/app.vue'), '<template>\n  <Button variant="primary">Smoke</Button>\n</template>\n')
   // Never rendered; only typechecked. Fails if the packages' types do not resolve from the app
   // root (TS2307), or if the auto-imported Button silently degrades to `any` (unused expect-error).

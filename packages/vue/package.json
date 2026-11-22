@@ -1,5 +1,5 @@
 {
-  "name": "@heroui-vue/vue",
+  "name": "@ismoiljon007/vue",
   "version": "0.0.0",
   "description": "Vue 3 components built on Reka UI",
   "license": "UNLICENSED",
@@ -28,7 +28,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@heroui-vue/styles": "workspace:*",
+    "@ismoiljon007/styles": "workspace:*",
     "reka-ui": "2.11.0"
   },
   "peerDependencies": {

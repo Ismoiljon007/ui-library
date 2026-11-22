@@ -16,7 +16,7 @@ declare module '@nuxt/schema' {
 
 const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: {
-    name: '@heroui-vue/nuxt',
+    name: '@ismoiljon007/nuxt',
     configKey: 'heroui',
     compatibility: { nuxt: '>=3.13' },
   },
@@ -29,10 +29,10 @@ const module: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     }
 
     if (options.css) {
-      nuxt.options.css.push('@heroui-vue/styles/css')
+      nuxt.options.css.push('@ismoiljon007/styles/css')
     }
 
-    nuxt.options.build.transpile.push('@heroui-vue/vue')
+    nuxt.options.build.transpile.push('@ismoiljon007/vue')
 
     nuxt.options.runtimeConfig.public.heroui = { locale: options.locale }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@heroui-vue/vue'
+import { Button } from '@ismoiljon007/vue'
 </script>
 
 <template>

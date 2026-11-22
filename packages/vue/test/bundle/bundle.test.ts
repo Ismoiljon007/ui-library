@@ -18,7 +18,7 @@ const gz = (s: string) => gzipSync(s).length
 
 async function buildFixture(name: 'baseline' | 'button'): Promise<{ js: string, css: string }> {
   if (!existsSync(distEntry)) {
-    throw new Error(`${distEntry} is missing: run pnpm --filter @heroui-vue/vue build first`)
+    throw new Error(`${distEntry} is missing: run pnpm --filter @ismoiljon007/vue build first`)
   }
   const result = await build({
     configFile: false,
@@ -28,7 +28,7 @@ async function buildFixture(name: 'baseline' | 'button'): Promise<{ js: string, 
     root: resolve(here, 'fixtures', name),
     logLevel: 'silent',
     plugins: [vue(), tailwindcss()],
-    resolve: { alias: { '@heroui-vue/vue': distEntry } },
+    resolve: { alias: { '@ismoiljon007/vue': distEntry } },
     build: { write: false, minify: true },
   })
   const outputs = (Array.isArray(result) ? result : [result]).flatMap(r =>

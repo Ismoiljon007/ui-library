@@ -1,4 +1,4 @@
-import { Button } from '@heroui-vue/vue'
+import { Button } from '@ismoiljon007/vue'
 import { computed, createApp, defineComponent, h, mergeProps, onScopeDispose, ref, toValue, watch } from 'vue'
 import './main.css'
 

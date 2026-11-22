@@ -9,8 +9,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@heroui-vue/styles": "workspace:*",
-    "@heroui-vue/vue": "workspace:*",
+    "@ismoiljon007/styles": "workspace:*",
+    "@ismoiljon007/vue": "workspace:*",
     "vue": "3.5.46"
   },
   "devDependencies": {

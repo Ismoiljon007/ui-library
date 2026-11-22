@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useHeroConfig } from '@heroui-vue/vue'
+import { useHeroConfig } from '@ismoiljon007/vue'
 
 const { messages } = useHeroConfig()
 
