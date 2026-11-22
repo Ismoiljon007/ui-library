@@ -46,9 +46,11 @@ export default defineConfig({ plugins: [vue(), tailwindcss()] })
 ## Nuxt
 
 ```sh
-pnpm add @heroui-vue/nuxt
+pnpm add @heroui-vue/nuxt @heroui-vue/vue @heroui-vue/styles
 pnpm add -D tailwindcss @tailwindcss/vite
 ```
+
+`@heroui-vue/vue` va `@heroui-vue/styles` ham to'g'ridan-to'g'ri bog'liqlik bo'lishi kerak: aks holda TypeScript ularni ilova ildizidan topa olmaydi (`.nuxt/components.d.ts` va `import { Button } from '@heroui-vue/vue'` TS2307 beradi).
 
 ```ts
 // nuxt.config.ts
