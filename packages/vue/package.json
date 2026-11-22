@@ -43,5 +43,13 @@
     "vitest": "5.1.1",
     "vue": "3.5.46",
     "vue-tsc": "3.3.14"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heroui-vue/heroui-vue.git",
+    "directory": "packages/vue"
   }
 }

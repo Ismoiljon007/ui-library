@@ -13,9 +13,12 @@
     "dev": "pnpm --filter playground dev",
     "dev:ref": "pnpm --filter reference dev",
     "test:e2e": "pnpm --filter e2e test",
-    "test:bundle": "pnpm --filter @heroui-vue/vue test:bundle"
+    "test:bundle": "pnpm --filter @heroui-vue/vue test:bundle",
+    "release": "pnpm build && changeset publish",
+    "changeset": "changeset"
   },
   "devDependencies": {
+    "@changesets/cli": "3.0.3",
     "typescript": "5.9.3"
   }
 }
