@@ -93,7 +93,7 @@ const bound = computed(() =>
     :disabled="isNativeButton && disabled ? true : undefined"
     :aria-disabled="inactive && !(isNativeButton && disabled) ? 'true' : undefined"
     :role="needsRole ? 'button' : undefined"
-    :tabindex="needsRole ? 0 : undefined"
+    :tabindex="(isNativeButton && !disabled) || needsRole ? 0 : undefined"
     :data-pressed="dataAttr(isPressed)"
     :data-hovered="dataAttr(isHovered)"
     :data-focused="dataAttr(isFocused)"

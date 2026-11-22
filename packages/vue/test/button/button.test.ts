@@ -23,6 +23,12 @@ describe('Button', () => {
     expect(w.classes()).toEqual(['button', 'button--md', 'button--primary'])
   })
 
+  test('native button mirrors React Aria: tabindex="0" unless natively disabled (pending stays focusable)', () => {
+    expect(mount(Button).attributes('tabindex')).toBe('0')
+    expect(mount(Button, { props: { pending: true } }).attributes('tabindex')).toBe('0')
+    expect(mount(Button, { props: { disabled: true } }).attributes('tabindex')).toBeUndefined()
+  })
+
   test('variant/size/full-width/icon-only classes', () => {
     const w = mount(Button, {
       props: { variant: 'danger-soft', size: 'lg', fullWidth: true, iconOnly: true },
