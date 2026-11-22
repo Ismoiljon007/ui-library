@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { buttonVariants } from '@heroui-vue/styles'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
-import { computed, mergeProps } from 'vue'
+import {
+  computed,
+  mergeProps,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  useTemplateRef,
+  type ComponentPublicInstance,
+} from 'vue'
 import { dataAttr, useFocusRing, useHover, usePress } from '../../core'
 
 export interface ButtonProps extends PrimitiveProps {
@@ -46,12 +54,33 @@ const className = computed(() =>
 )
 
 // Capture phase: runs before any child handler (e.g. RouterLink navigate) under asChild.
-function onClickCapture(event: MouseEvent) {
+// Registered natively, not as a Vue handler: with two Vue handlers for `click` on one element,
+// Vue's invoker skips a click stamped in the same millisecond as mount in the second one
+// (Button's @click, or the asChild child's own handler). Client-only, so SSR-safe.
+function gateClick(event: Event) {
   if (!inactive.value) return
   event.preventDefault()
   event.stopPropagation()
   event.stopImmediatePropagation()
 }
+
+const root = useTemplateRef<ComponentPublicInstance>('root')
+let gated: Element | undefined
+// Re-run after updates: `as` / `asChild` changes can swap the rendered element.
+function syncClickGate() {
+  const el: unknown = root.value?.$el
+  const next = el instanceof Element ? el : undefined
+  if (next === gated) return
+  gated?.removeEventListener('click', gateClick, true)
+  next?.addEventListener('click', gateClick, true)
+  gated = next
+}
+onMounted(syncClickGate)
+onUpdated(syncClickGate)
+onBeforeUnmount(() => {
+  gated?.removeEventListener('click', gateClick, true)
+  gated = undefined
+})
 
 function onClick(event: MouseEvent) {
   if (inactive.value) {
@@ -78,12 +107,13 @@ function onKeyup(event: KeyboardEvent) {
 }
 
 const bound = computed(() =>
-  mergeProps(pressProps, hoverProps, focusProps, { onClick, onClickCapture, onKeydown, onKeyup }),
+  mergeProps(pressProps, hoverProps, focusProps, { onClick, onKeydown, onKeyup }),
 )
 </script>
 
 <template>
   <Primitive
+    ref="root"
     v-bind="bound"
     :as="as ?? 'button'"
     :as-child="asChild"

@@ -1,13 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import Button from '../../src/components/button/Button.vue'
 
-// Vue drops events whose timestamp is not later than the handler's attach time (same ms as mount).
-const settle = () => new Promise((r) => setTimeout(r, 5))
-
 async function fire(el: Element) {
-  await settle()
   el.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'mouse', bubbles: true }))
   el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
   el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
@@ -125,7 +121,6 @@ describe('Button', () => {
     const w = mount(Button, { props: { as: 'div' } })
     expect(w.attributes('role')).toBe('button')
     expect(w.attributes('tabindex')).toBe('0')
-    await settle()
     await w.trigger('keydown', { key: 'Enter' })
     expect(w.emitted('click')).toHaveLength(1)
   })
@@ -140,7 +135,6 @@ describe('Button', () => {
         },
       })
       const w = mount(Button, { props: { asChild: true, ...props }, slots: { default: () => h(Link) } })
-      await settle()
       w.element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
       const active = Object.keys(props).length === 0
       expect(navigate).toHaveBeenCalledTimes(active ? 1 : 0)
@@ -150,7 +144,6 @@ describe('Button', () => {
 
   test('as="div": Space activates on keyup only, no repeat', async () => {
     const w = mount(Button, { props: { as: 'div' } })
-    await settle()
     const down = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
     w.element.dispatchEvent(down)
     expect(down.defaultPrevented).toBe(true)
@@ -161,9 +154,81 @@ describe('Button', () => {
 
   test('as="div": Enter with repeat does not click again', async () => {
     const w = mount(Button, { props: { as: 'div' } })
-    await settle()
     w.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     w.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true }))
     expect(w.emitted('click')).toHaveLength(1)
+  })
+
+  test('inactive click gate follows the element when `as` changes', async () => {
+    const outside = vi.fn()
+    document.addEventListener('click', outside)
+    const w = mount(Button, { props: { as: 'div', pending: true }, attachTo: document.body })
+    await w.setProps({ as: 'span' })
+    expect(w.element.tagName).toBe('SPAN')
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+    w.element.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+    expect(outside).not.toHaveBeenCalled() // stopped in capture phase on the new element
+    expect(w.emitted('click')).toBeUndefined()
+    w.unmount()
+    document.removeEventListener('click', outside)
+  })
+
+  // Vue's event invoker stamps an event with the current time in the first Vue handler that sees
+  // it; any other Vue handler for that event on the same element, attached in that same
+  // millisecond, then skips it. Native clicks right after mount (testing-library's fireEvent,
+  // el.click()) hit this unless Button keeps a single Vue click handler. The clock is pinned so
+  // mount and click always share one millisecond.
+  describe('native click in the same millisecond as mount', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const click = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+    test('emits click exactly once', () => {
+      const w = mount(Button, { slots: { default: 'Go' } })
+      click(w.element)
+      expect(w.emitted('click')).toHaveLength(1)
+    })
+
+    test('el.click() emits exactly once', () => {
+      const w = mount(Button)
+      ;(w.element as HTMLElement).click()
+      expect(w.emitted('click')).toHaveLength(1)
+    })
+
+    test('as="div": Enter emits exactly once', () => {
+      const w = mount(Button, { props: { as: 'div' } })
+      w.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      expect(w.emitted('click')).toHaveLength(1)
+    })
+
+    test.each([{ disabled: true }, { pending: true }, {}])('asChild RouterLink-like link %j', (props) => {
+      const navigate = vi.fn()
+      const Link = defineComponent({
+        render() {
+          return h('a', { href: '/x', onClick: (e: MouseEvent) => { if (e.defaultPrevented) return; navigate() } }, 'Go')
+        },
+      })
+      const w = mount(Button, { props: { asChild: true, ...props }, slots: { default: () => h(Link) } })
+      click(w.element)
+      const active = Object.keys(props).length === 0
+      expect(navigate).toHaveBeenCalledTimes(active ? 1 : 0)
+      expect(w.emitted('click')?.length ?? 0).toBe(active ? 1 : 0)
+    })
+
+    test('disabled / pending: no emit, default prevented', () => {
+      for (const props of [{ disabled: true, as: 'a' }, { pending: true }]) {
+        const w = mount(Button, { props })
+        const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+        w.element.dispatchEvent(ev)
+        expect(ev.defaultPrevented).toBe(true)
+        expect(w.emitted('click')).toBeUndefined()
+      }
+    })
   })
 })
