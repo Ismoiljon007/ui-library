@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@heroui-vue/styles/base";
+@import "@heroui-vue/styles/themes/default";
+@import "@heroui-vue/styles/utilities";
+@import "@heroui-vue/styles/variants";
+@import "@heroui-vue/styles/components/button.css";

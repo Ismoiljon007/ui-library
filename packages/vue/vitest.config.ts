@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     include: ['test/**/*.test.ts'],
+    exclude: ['test/bundle/**', '**/node_modules/**'],
     typecheck: { checker: 'vue-tsc', include: ['test/**/*.test-d.ts'] },
   },
 })
