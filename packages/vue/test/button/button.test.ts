@@ -117,6 +117,35 @@ describe('Button', () => {
     expect(w.classes()).toContain('button')
   })
 
+  test(':as = RouterLink/NuxtLink-like component: stays a link (no role=button, no forced tabindex, no key activation)', async () => {
+    const RouterLink = defineComponent({ render() { return h('a', { href: '/x' }, this.$slots.default?.()) } })
+    const w = mount(Button, { props: { as: RouterLink }, slots: { default: 'Go' } })
+    expect(w.element.tagName).toBe('A')
+    expect(w.attributes('data-slot')).toBe('button')
+    expect(w.classes()).toContain('button')
+    expect(w.attributes('role')).toBeUndefined()
+    expect(w.attributes('tabindex')).toBeUndefined()
+    const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    w.element.dispatchEvent(space)
+    expect(space.defaultPrevented).toBe(false) // Space keeps scrolling the page, as on any link
+    w.element.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }))
+    w.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    expect(w.emitted('click')).toBeUndefined() // the browser's own Enter activation is the only click
+    w.element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(w.emitted('click')).toHaveLength(1)
+  })
+
+  test(':as = component, disabled: aria-disabled, click prevented, no emit', () => {
+    const RouterLink = defineComponent({ render() { return h('a', { href: '/x' }, this.$slots.default?.()) } })
+    const w = mount(Button, { props: { as: RouterLink, disabled: true } })
+    expect(w.attributes('aria-disabled')).toBe('true')
+    expect(w.attributes('role')).toBeUndefined()
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true })
+    w.element.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+    expect(w.emitted('click')).toBeUndefined()
+  })
+
   test('as="div": role=button, tabindex=0, Enter -> click', async () => {
     const w = mount(Button, { props: { as: 'div' } })
     expect(w.attributes('role')).toBe('button')

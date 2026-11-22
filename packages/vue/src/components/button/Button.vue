@@ -38,7 +38,11 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const inactive = computed(() => props.disabled || props.pending)
 const tag = computed(() => props.as ?? 'button')
 const isNativeButton = computed(() => !props.asChild && tag.value === 'button')
-const needsRole = computed(() => !props.asChild && tag.value !== 'button' && tag.value !== 'a')
+// Only plain non-interactive tags get button semantics. A component `as` (RouterLink, NuxtLink)
+// owns its element and semantics: a link must stay a link.
+const needsRole = computed(
+  () => !props.asChild && typeof tag.value === 'string' && tag.value !== 'button' && tag.value !== 'a',
+)
 
 const { isPressed, pressProps } = usePress({ isDisabled: inactive })
 const { isHovered, hoverProps } = useHover({ isDisabled: inactive })
