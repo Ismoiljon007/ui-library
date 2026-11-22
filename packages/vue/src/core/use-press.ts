@@ -13,12 +13,15 @@ export function usePress(options: { isDisabled?: MaybeRefOrGetter<boolean> } = {
     onPointerleave(e: PointerEvent): void
     onKeydown(e: KeyboardEvent): void
     onKeyup(e: KeyboardEvent): void
+    onBlur(e: FocusEvent): void
   }
 } {
   const isPressed = ref(false)
+  let pressKey: string | undefined
   let removeWindowListeners: (() => void) | undefined
 
   function release() {
+    pressKey = undefined
     removeWindowListeners?.()
     removeWindowListeners = undefined
     isPressed.value = false
@@ -59,9 +62,14 @@ export function usePress(options: { isDisabled?: MaybeRefOrGetter<boolean> } = {
       onKeydown: (e) => {
         if (isDisabled() || e.repeat || !isPressKey(e)) return
         press()
+        pressKey = e.key
       },
       onKeyup: (e) => {
-        if (isPressKey(e)) release()
+        if (pressKey !== undefined && e.key === pressKey) release()
+      },
+      // Focus moved away mid keyboard press: the keyup would land elsewhere.
+      onBlur: () => {
+        if (pressKey !== undefined) release()
       },
     },
   }

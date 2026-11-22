@@ -137,3 +137,25 @@ test('window listeners removed after release and on unmount', async () => {
   add.mockRestore()
   remove.mockRestore()
 })
+
+test('keyup of a different press key does not release; keyup of the same key does', async () => {
+  const btn = mountIt()
+  btn.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  await nextTick()
+  btn.element.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }))
+  await nextTick()
+  expect(btn.attributes('data-pressed')).toBe('true')
+  btn.element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }))
+  await nextTick()
+  expect(btn.attributes('data-pressed')).toBeUndefined()
+})
+
+test('keyboard press is released when the element loses focus', async () => {
+  const btn = mountIt()
+  btn.element.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))
+  await nextTick()
+  expect(btn.attributes('data-pressed')).toBe('true')
+  btn.element.dispatchEvent(new FocusEvent('blur'))
+  await nextTick()
+  expect(btn.attributes('data-pressed')).toBeUndefined()
+})
