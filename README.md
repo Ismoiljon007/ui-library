@@ -134,4 +134,4 @@ Shundan keyin `main` ga har push'da Changesets versiya PR'ini ochadi yoki yangi 
 
 ## Litsenziya
 
-Apache-2.0 (`packages/styles/LICENSE`)
+Apache-2.0 (`LICENSE`; har bir paket o'z `LICENSE` nusxasi bilan chiqadi). Ko'chirilgan HeroUI CSS uchun `packages/styles/NOTICE` ga qarang.
