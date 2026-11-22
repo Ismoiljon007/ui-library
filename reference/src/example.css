@@ -1,0 +1,9 @@
+.example {
+  display: inline-block;
+  padding: 8px;
+}
+
+.example--wide {
+  display: block;
+  width: 320px;
+}
