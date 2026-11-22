@@ -1,15 +1,14 @@
 {
   "name": "@heroui-vue/vue",
   "version": "0.0.0",
-  "description": "HeroUI v3 components for Vue 3, built on Reka UI",
-  "license": "Apache-2.0",
+  "description": "Vue 3 components built on Reka UI",
+  "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
-    "dist",
-    "LICENSE"
+    "dist"
   ],
   "exports": {
     ".": {
@@ -51,7 +50,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/heroui-vue/heroui-vue.git",
+    "url": "git+https://github.com/Ismoiljon007/ui-library.git",
     "directory": "packages/vue"
   }
 }

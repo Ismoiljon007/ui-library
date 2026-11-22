@@ -1,4 +1,3 @@
-/* Modified by heroui-vue: removed the tw-animate-css import (overlays use base/overlay-motion.css). */
 @layer theme, base, components, utilities;
 
 /* HeroUI v3 Styles - Layered Theme Architecture */

@@ -47,9 +47,9 @@ describe('diffTrees', () => {
     await put(oldDir, 'src/b.ts', '1')
     await put(newDir, 'src/b.ts', '2')
     await put(newDir, 'src/a/z.ts', '3')
-    await put(newDir, 'LICENSE', 'l')
+    await put(newDir, 'dist/index.css', 'i')
     expect(await diffTrees(oldDir, newDir)).toEqual({
-      added: ['LICENSE', 'src/a/z.ts'],
+      added: ['dist/index.css', 'src/a/z.ts'],
       removed: [],
       changed: ['src/b.ts'],
     })

@@ -1,10 +1,10 @@
-# heroui-vue
+# ui-library
 
-HeroUI v3 ko'rinishi Vue 3 va Nuxt uchun. Komponentlar [Reka UI](https://reka-ui.com) ustiga qurilgan; CSS `@heroui/styles` 3.2.7 dan ko'chirilgan (Apache-2.0, `packages/styles/LICENSE` va `NOTICE` ga qarang).
+Vue 3 va Nuxt uchun UI komponentlar kutubxonasi. Komponentlar [Reka UI](https://reka-ui.com) ustiga qurilgan, stillar Tailwind CSS v4 bilan yozilgan.
 
 Paketlar:
 
-- `@heroui-vue/styles` — HeroUI CSS va tailwind-variants ta'riflari
+- `@heroui-vue/styles` — CSS va tailwind-variants ta'riflari
 - `@heroui-vue/vue` — Vue 3 komponentlari
 - `@heroui-vue/nuxt` — Nuxt moduli
 
@@ -109,7 +109,7 @@ import { Button } from '@heroui-vue/vue'
 ```sh
 pnpm install
 pnpm dev          # playground
-pnpm dev:ref      # reference (React HeroUI bilan solishtirish uchun)
+pnpm dev:ref      # reference (vizual solishtirish uchun)
 pnpm build
 pnpm typecheck
 pnpm test         # Nuxt brauzer testi uchun Playwright Chromium kerak
@@ -117,6 +117,8 @@ pnpm test:e2e     # vizual solishtirish
 pnpm test:bundle  # bundle hajmi byudjeti
 pnpm changeset    # versiya o'zgarishini yozish
 ```
+
+Stillar upstream'dan `node packages/styles/scripts/upstream.mjs diff <from> <to>` orqali sinxronlanadi.
 
 ### Release
 
@@ -129,9 +131,5 @@ Shundan keyin `main` ga har push'da Changesets versiya PR'ini ochadi yoki yangi 
 
 ## Ma'lum cheklovlar
 
-- Standart temadagi `primary` va `danger` tugmalari WCAG AA kontrastidan past, xuddi upstream HeroUI'dagidek (masalan, primary `#fcfcfc` / `#0485f7` ≈ 3.58:1). Kerak bo'lsa CSS o'zgaruvchilarini qayta belgilang.
+- Standart temadagi `primary` va `danger` tugmalari WCAG AA kontrastidan past (masalan, primary `#fcfcfc` / `#0485f7` ≈ 3.58:1). Kerak bo'lsa CSS o'zgaruvchilarini qayta belgilang.
 - Birinchi komponent (Button) byudjeti 7 KB gzip (o'lchangan: 6.9 KB); uning katta qismi umumiy tailwind-variants dvigateli.
-
-## Litsenziya
-
-Apache-2.0 (`LICENSE`; har bir paket o'z `LICENSE` nusxasi bilan chiqadi). Ko'chirilgan HeroUI CSS uchun `packages/styles/NOTICE` ga qarang.

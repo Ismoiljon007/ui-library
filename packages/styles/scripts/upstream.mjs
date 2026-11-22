@@ -15,7 +15,6 @@ export const MAPPING = [
   { from: 'dist/utilities', to: 'css/utilities' },
   { from: 'dist/variants', to: 'css/variants' },
   { from: 'src', to: 'src' },
-  { from: 'LICENSE', to: 'LICENSE' },
 ]
 
 /** Downloads `@heroui/styles@<version>` via `npm pack` into `dir`; returns the extracted `package/` path. */
@@ -57,11 +56,11 @@ async function copyEntry(pkg, { from, to }) {
   await cp(join(pkg, from), dest, { recursive: true })
 }
 
-async function modify(file, header, transform) {
+async function modify(file, transform) {
   const before = await readFile(file, 'utf8')
   const after = transform(before)
   if (after === before) return false
-  await writeFile(file, `/* Modified by heroui-vue: ${header} */\n${after}`)
+  await writeFile(file, after)
   return true
 }
 
@@ -75,7 +74,6 @@ export async function copy(version) {
     const indexCss = join(root, 'css/index.css')
     const changedCss = await modify(
       indexCss,
-      'removed the tw-animate-css import (overlays use base/overlay-motion.css).',
       (s) =>
         s.replace(/(?:[ \t]*\/\*[^\n]*\*\/[ \t]*\n)?[ \t]*@import\s+["']tw-animate-css["'];[ \t]*\n?/, ''),
     )
@@ -87,7 +85,6 @@ export async function copy(version) {
       if (!f.endsWith('.ts')) continue
       const did = await modify(
         f,
-        'tailwind-variants import replaced with tailwind-variants/lite (no tailwind-merge).',
         (s) => s.replace(/from\s+(["'])tailwind-variants\1/g, 'from "tailwind-variants/lite"'),
       )
       if (did) changed++

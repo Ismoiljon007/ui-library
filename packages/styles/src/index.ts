@@ -1,4 +1,3 @@
-/* Modified by heroui-vue: tailwind-variants import replaced with tailwind-variants/lite (no tailwind-merge). */
 // Re-export tailwind-variants for convenience
 export {tv, cn, type VariantProps} from "tailwind-variants/lite";
 
