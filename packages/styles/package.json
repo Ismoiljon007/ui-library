@@ -1,0 +1,65 @@
+{
+  "name": "@heroui-vue/styles",
+  "version": "0.0.0",
+  "description": "HeroUI v3 styles (CSS and tailwind-variants definitions) for heroui-vue, copied from @heroui/styles 3.2.7",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "style": "./css/index.css",
+  "exports": {
+    ".": {
+      "style": "./css/index.css",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./css": {
+      "style": "./css/index.css",
+      "default": "./css/index.css"
+    },
+    "./components/*": {
+      "types": "./dist/components/*/index.d.ts",
+      "import": "./dist/components/*/index.js",
+      "default": "./dist/components/*/index.js"
+    },
+    "./base": "./css/base/base.css",
+    "./base/*.css": "./css/base/*.css",
+    "./components/*.css": "./css/components/*.css",
+    "./themes/default": "./css/themes/default/index.css",
+    "./themes/*/*.css": "./css/themes/*/*.css",
+    "./themes/*.css": "./css/themes/*.css",
+    "./utilities": "./css/utilities/index.css",
+    "./variants": "./css/variants/index.css",
+    "./min.css": "./dist/heroui-vue.min.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "css",
+    "dist",
+    "src",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tailwindcss -i ./css/index.css -o ./dist/heroui-vue.min.css --minify",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "tailwind-variants": "3.3.1"
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/postcss": "4.3.5",
+    "postcss": "^8.5.0",
+    "tailwindcss": "4.3.5",
+    "vitest": "5.1.1"
+  }
+}

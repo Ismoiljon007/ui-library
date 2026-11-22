@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - playground
+  - reference
+  - e2e
+allowBuilds:
+  "@parcel/watcher": false

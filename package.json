@@ -1,0 +1,21 @@
+{
+  "name": "heroui-vue",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter \"./packages/**\" build",
+    "test": "pnpm -r --filter \"./packages/**\" test",
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm --filter playground dev",
+    "dev:ref": "pnpm --filter reference dev",
+    "test:e2e": "pnpm --filter e2e test",
+    "test:bundle": "pnpm --filter @heroui-vue/vue test:bundle"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
