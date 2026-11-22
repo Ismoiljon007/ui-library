@@ -1,7 +1,18 @@
 import { mount } from '@vue/test-utils'
-import { defineComponent, h } from 'vue'
-import { describe, expect, test } from 'vitest'
+import { defineComponent, h, nextTick } from 'vue'
+import { describe, expect, test, vi } from 'vitest'
 import Button from '../../src/components/button/Button.vue'
+
+// Vue drops events whose timestamp is not later than the handler's attach time (same ms as mount).
+const settle = () => new Promise((r) => setTimeout(r, 5))
+
+async function fire(el: Element) {
+  await settle()
+  el.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'mouse', bubbles: true }))
+  el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+  await nextTick()
+}
 
 describe('Button', () => {
   test('default: <button type="button" data-slot="button"> and button classes', () => {
@@ -35,9 +46,7 @@ describe('Button', () => {
     const w = mount(Button, { props: { disabled: true } })
     expect(w.attributes('disabled')).toBeDefined()
     expect(w.attributes('data-disabled')).toBe('true')
-    await w.trigger('click')
-    await w.trigger('pointerdown', { button: 0, pointerType: 'mouse' })
-    await w.trigger('pointerenter', { pointerType: 'mouse' })
+    await fire(w.element)
     expect(w.emitted('click')).toBeUndefined()
     expect(w.attributes('data-pressed')).toBeUndefined()
     expect(w.attributes('data-hovered')).toBeUndefined()
@@ -50,9 +59,7 @@ describe('Button', () => {
     expect(w.attributes('disabled')).toBeUndefined()
     expect(w.attributes('data-disabled')).toBeUndefined()
     expect(w.attributes('type')).toBe('button')
-    await w.trigger('click')
-    await w.trigger('pointerdown', { button: 0, pointerType: 'mouse' })
-    await w.trigger('pointerenter', { pointerType: 'mouse' })
+    await fire(w.element)
     expect(w.emitted('click')).toBeUndefined()
     expect(w.attributes('data-pressed')).toBeUndefined()
     expect(w.attributes('data-hovered')).toBeUndefined()
@@ -112,7 +119,45 @@ describe('Button', () => {
     const w = mount(Button, { props: { as: 'div' } })
     expect(w.attributes('role')).toBe('button')
     expect(w.attributes('tabindex')).toBe('0')
+    await settle()
     await w.trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('click')).toHaveLength(1)
+  })
+
+  test.each([{ disabled: true }, { pending: true }, {}])(
+    'asChild link with own onClick (RouterLink-like) %j',
+    async (props) => {
+      const navigate = vi.fn()
+      const Link = defineComponent({
+        render() {
+          return h('a', { href: '/x', onClick: (e: MouseEvent) => { if (e.defaultPrevented) return; navigate() } }, 'Go')
+        },
+      })
+      const w = mount(Button, { props: { asChild: true, ...props }, slots: { default: () => h(Link) } })
+      await settle()
+      w.element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+      const active = Object.keys(props).length === 0
+      expect(navigate).toHaveBeenCalledTimes(active ? 1 : 0)
+      expect(w.emitted('click')?.length ?? 0).toBe(active ? 1 : 0)
+    },
+  )
+
+  test('as="div": Space activates on keyup only, no repeat', async () => {
+    const w = mount(Button, { props: { as: 'div' } })
+    await settle()
+    const down = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    w.element.dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(true)
+    expect(w.emitted('click')).toBeUndefined()
+    w.element.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }))
+    expect(w.emitted('click')).toHaveLength(1)
+  })
+
+  test('as="div": Enter with repeat does not click again', async () => {
+    const w = mount(Button, { props: { as: 'div' } })
+    await settle()
+    w.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    w.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true }))
     expect(w.emitted('click')).toHaveLength(1)
   })
 })

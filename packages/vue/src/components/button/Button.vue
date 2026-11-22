@@ -45,6 +45,14 @@ const className = computed(() =>
   }),
 )
 
+// Capture phase: runs before any child handler (e.g. RouterLink navigate) under asChild.
+function onClickCapture(event: MouseEvent) {
+  if (!inactive.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  event.stopImmediatePropagation()
+}
+
 function onClick(event: MouseEvent) {
   if (inactive.value) {
     event.preventDefault()
@@ -53,16 +61,24 @@ function onClick(event: MouseEvent) {
   emit('click', event)
 }
 
+// role="button" fallback: Enter activates on keydown, Space on keyup; no repeat.
 function onKeydown(event: KeyboardEvent) {
-  if (!needsRole.value || inactive.value) return
-  if (event.key === 'Enter' || event.key === ' ') {
+  if (!needsRole.value || inactive.value || event.repeat) return
+  if (event.key === 'Enter') {
     event.preventDefault()
     ;(event.currentTarget as HTMLElement).click()
+  } else if (event.key === ' ') {
+    event.preventDefault()
   }
 }
 
+function onKeyup(event: KeyboardEvent) {
+  if (!needsRole.value || inactive.value || event.key !== ' ') return
+  ;(event.currentTarget as HTMLElement).click()
+}
+
 const bound = computed(() =>
-  mergeProps(pressProps, hoverProps, focusProps, { onClick, onKeydown }),
+  mergeProps(pressProps, hoverProps, focusProps, { onClick, onClickCapture, onKeydown, onKeyup }),
 )
 </script>
 
